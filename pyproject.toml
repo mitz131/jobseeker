@@ -9,7 +9,6 @@ description = "Daily crawler for Swiss job openings, with distance search"
 requires-python = ">=3.11"
 dependencies = [
     "httpx2[http2]>=2.16",
-    "requests>=2.31",   # labelling (the local model)
     "beautifulsoup4>=4.12",
     "markdown>=3.7",
     "fastapi>=0.115",

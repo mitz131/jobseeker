@@ -317,6 +317,8 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
+    if not args.verbose:   # httpx2 logs every request at INFO
+        logging.getLogger("httpx2").setLevel(logging.WARNING)
 
     config = Config.load(args.config)
     if args.cmd == "serve":

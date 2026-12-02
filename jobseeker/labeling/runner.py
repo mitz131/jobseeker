@@ -7,7 +7,7 @@ import sqlite3
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-import requests
+import httpx2
 
 from .questions import Answer, QuestionSet, parse_answer, plain_answer
 from .store import LabelStore
@@ -31,24 +31,22 @@ class SystemOneClient:
     def __init__(self, url: str, model: str, api_key: str | None = None, timeout: float = 120):
         self.url = url.rstrip("/")
         self.model = model
-        self.timeout = timeout
-        self.session = requests.Session()
-        if api_key:
-            self.session.headers["Authorization"] = f"Bearer {api_key}"
+        self.session = httpx2.Client(timeout=timeout,
+                                     headers={"Authorization": f"Bearer {api_key}"} if api_key else None)
 
     def model_info(self) -> dict | None:
         """The backend's description of the model it serves, kept with the run."""
         try:
-            resp = self.session.get(f"{self.url}/v1/models", timeout=self.timeout)
-            return resp.json() if resp.ok else None
-        except (requests.RequestException, ValueError):
+            resp = self.session.get(f"{self.url}/v1/models")
+            return resp.json() if resp.is_success else None
+        except (httpx2.HTTPError, ValueError):
             return None
 
     def ask(self, state: str, questions: dict) -> dict:
         """The `answers` part of the response: {question key: raw answer}."""
-        resp = self.session.post(f"{self.url}/v1/systemone", timeout=self.timeout,
+        resp = self.session.post(f"{self.url}/v1/systemone",
                                  json={"state": state, "model": self.model, "questions": questions})
-        if not resp.ok:
+        if not resp.is_success:
             raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
         return resp.json()["answers"]
 
