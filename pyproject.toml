@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Daily crawler for Swiss job openings, with distance search"
 requires-python = ">=3.11"
 dependencies = [
-    "requests>=2.31",
+    "httpx2[http2]>=2.16",
+    "requests>=2.31",   # labelling (the local model)
     "beautifulsoup4>=4.12",
     "markdown>=3.7",
     "fastapi>=0.115",
@@ -16,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "httpx2"]  # httpx2: for FastAPI's TestClient
+dev = ["pytest>=8"]
 
 [project.scripts]
 jobseeker = "jobseeker.__main__:main"
