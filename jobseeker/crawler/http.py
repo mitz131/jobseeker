@@ -1,4 +1,8 @@
-"""HTTP client (requests) with retries, cookies and polite pacing.
+"""HTTP client (httpx2, HTTP/2) with retries, cookies and polite pacing.
+
+HTTP/2: Cloudflare in front of some career sites (Workday) answers clients that only
+offer HTTP/1.1 with a bot challenge (HTTP 429, Cf-Mitigated: challenge), whatever the
+User-Agent; the same request over HTTP/2 goes through. Sites without HTTP/2 get HTTP/1.1.
 
 Responses are read in pieces, up to a size and a time limit: a broken or hostile site
 (a huge dump, a gzip bomb, a server that trickles one byte at a time) fails that
@@ -8,57 +12,77 @@ request instead of filling the memory or stalling the crawl.
 import json
 import time
 
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+import httpx2
 
 # Says what this is, rather than posing as a browser
 USER_AGENT = "jobseeker/1.0 (personal job search; one run per day)"
 RETRY_STATUSES = (429, 500, 502, 503, 504)
+BACKOFF = 2                    # seconds; waits 4, 8, 16, ... between attempts
+MAX_RETRY_AFTER = 60           # seconds; a longer Retry-After is cut to this
 MAX_BYTES = 20 * 1024 * 1024   # per response, after decompression; job pages are < 1 MB
 MAX_SECONDS = 120              # per response, in total (`timeout` is per read: silence only)
-CHUNK = 64 * 1024
+
+
+def _is_challenge(resp: httpx2.Response) -> bool:
+    """A Cloudflare bot challenge: asking again only adds blocked requests."""
+    return resp.headers.get("Cf-Mitigated", "").lower() == "challenge"
+
+
+def _retry_after(resp: httpx2.Response) -> float:
+    value = resp.headers.get("Retry-After", "").strip()
+    return min(float(value), MAX_RETRY_AFTER) if value.isdigit() else 0
 
 
 class HttpClient:
     def __init__(self, delay: float = 0.5, timeout: float = 30, retries: int = 3,
                  max_bytes: int = MAX_BYTES, max_seconds: float = MAX_SECONDS):
         self.delay = delay
-        self.timeout = timeout
+        self.retries = retries
         self.max_bytes = max_bytes
         self.max_seconds = max_seconds
         self._last_request = 0.0
-        # The session keeps cookies across requests: some sites tie their API to a session
-        self.session = requests.Session()
-        self.session.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"})
-        # Retry connection errors and transient statuses with backoff (4s, 8s, ...),
-        # POST included: the search endpoints we post to don't change anything
-        retry = Retry(total=retries, backoff_factor=2, status_forcelist=RETRY_STATUSES,
-                      allowed_methods=None, raise_on_status=False)
-        adapter = HTTPAdapter(max_retries=retry)
-        self.session.mount("https://", adapter)
-        self.session.mount("http://", adapter)
+        # The client keeps cookies across requests: some sites tie their API to a session.
+        # The proxy comes from HTTP(S)_PROXY, as before.
+        self.session = httpx2.Client(
+            http2=True, timeout=timeout, follow_redirects=True,
+            headers={"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"})
 
-    def _request(self, method: str, url: str, **kwargs) -> tuple[requests.Response, bytes]:
-        """The response (status, headers) and its body, decompressed."""
+    def _request(self, method: str, url: str, **kwargs) -> tuple[httpx2.Response, bytes]:
+        """The response (status, headers) and its body, decompressed. Connection errors
+        and transient statuses are retried with backoff, POST included: the search
+        endpoints we post to don't change anything."""
+        for attempt in range(self.retries + 1):
+            last = attempt == self.retries
+            try:
+                resp, body = self._attempt(method, url, **kwargs)
+            except httpx2.TransportError as e:
+                if last:
+                    raise RuntimeError(f"Request failed for {url}: {e!r}") from e
+                time.sleep(BACKOFF * 2 ** (attempt + 1))
+                continue
+            except httpx2.HTTPError as e:
+                raise RuntimeError(f"Request failed for {url}: {e!r}") from e
+            if resp.status_code in RETRY_STATUSES and not last and not _is_challenge(resp):
+                time.sleep(max(BACKOFF * 2 ** (attempt + 1), _retry_after(resp)))
+                continue
+            if resp.status_code >= 400:
+                raise RuntimeError(f"HTTP {resp.status_code} for {url}: {body[:300].decode('utf-8', 'replace')}")
+            return resp, body
+        raise AssertionError("unreachable")
+
+    def _attempt(self, method: str, url: str, **kwargs) -> tuple[httpx2.Response, bytes]:
         wait = self.delay - (time.monotonic() - self._last_request)
         if wait > 0:
             time.sleep(wait)
         self._last_request = started = time.monotonic()
-        try:
-            with self.session.request(method, url, timeout=self.timeout, stream=True, **kwargs) as resp:
-                body = self._read_body(resp, url, started)
-        except requests.RequestException as e:
-            raise RuntimeError(f"Request failed for {url}: {e}") from e
-        if resp.status_code >= 400:
-            raise RuntimeError(f"HTTP {resp.status_code} for {url}: {body[:300].decode('utf-8', 'replace')}")
-        return resp, body
+        with self.session.stream(method, url, **kwargs) as resp:
+            return resp, self._read_body(resp, url, started)
 
-    def _read_body(self, resp: requests.Response, url: str, started: float) -> bytes:
+    def _read_body(self, resp: httpx2.Response, url: str, started: float) -> bytes:
         body = bytearray()
-        # read1: whatever has arrived (decompressed, at most CHUNK), so the limits are
-        # checked while a slow or endless response is still coming in
-        while chunk := resp.raw.read1(CHUNK, decode_content=True):
+        # decompressed, as it arrives: the limits are checked while a slow or endless
+        # response is still coming in
+        for chunk in resp.iter_bytes():   # no chunk_size: it would wait for full chunks
             body += chunk
             if len(body) > self.max_bytes:
                 raise RuntimeError(f"Response from {url} is over {self.max_bytes // (1024 * 1024)} MB; gave up")
@@ -70,9 +94,8 @@ class HttpClient:
         resp, body = self._request("GET", url)
         # Without a charset in Content-Type, assume UTF-8 (not the HTTP default
         # ISO-8859-1): these sites serve UTF-8
-        charset = resp.encoding if "charset" in resp.headers.get("Content-Type", "").lower() else "utf-8"
         try:
-            return body.decode(charset, errors="replace")
+            return body.decode(resp.charset_encoding or "utf-8", errors="replace")
         except LookupError:   # a charset Python doesn't know
             return body.decode("utf-8", errors="replace")
 

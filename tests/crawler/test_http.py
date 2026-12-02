@@ -14,6 +14,8 @@ MB = 1024 * 1024
 
 
 class Handler(BaseHTTPRequestHandler):
+    hits = {}   # requests per path
+
     def do_GET(self):
         route = {
             "/text": lambda: self.reply("Genève".encode(), "text/html"),            # no charset: UTF-8
@@ -24,12 +26,28 @@ class Handler(BaseHTTPRequestHandler):
             "/bomb": lambda: self.reply(gzip.compress(b"0" * (3 * MB)), "text/html", gzip=True),
             "/slow": self.trickle,
             "/missing": lambda: self.reply(b"no such job", "text/plain", status=404),
+            "/challenge": lambda: self.reply(b"<html>Just a moment</html>", "text/html", status=429,
+                                             headers={"Cf-Mitigated": "challenge"}),
+            "/flaky": self.flaky,
         }[self.path]
+        Handler.hits[self.path] = Handler.hits.get(self.path, 0) + 1
         route()
 
-    def reply(self, body, content_type, status=200, gzip=False):
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.reply(json.dumps({"got": body, "ua": self.headers["User-Agent"]}).encode(), "application/json")
+
+    def flaky(self):   # busy on the first try, fine on the second
+        if Handler.hits["/flaky"] == 1:
+            self.reply(b"busy", "text/plain", status=503, headers={"Retry-After": "1"})
+        else:
+            self.reply(b"ok", "text/plain")
+
+    def reply(self, body, content_type, status=200, gzip=False, headers=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         if gzip:
             self.send_header("Content-Encoding", "gzip")
         self.send_header("Content-Length", str(len(body)))
@@ -95,3 +113,35 @@ def test_trickling_server_hits_the_total_time_limit(server, client):
 def test_http_error_quotes_the_body(server, client):
     with pytest.raises(RuntimeError, match="HTTP 404 .*no such job"):
         client.get_text(f"{server}/missing")
+
+
+def test_post_json_identifies_itself(server, client):
+    answer = client.post_json(f"{server}/post", {"limit": 1})
+    assert answer["got"] == {"limit": 1}
+    assert answer["ua"].startswith("jobseeker/")
+
+
+@pytest.fixture
+def retrying(client, monkeypatch):
+    waits = []
+    monkeypatch.setattr("jobseeker.crawler.http.time.sleep", waits.append)
+    client.retries, client.waits = 2, waits
+    Handler.hits.clear()
+    return client
+
+
+def test_transient_status_is_retried_with_backoff(server, retrying):
+    assert retrying.get_text(f"{server}/flaky") == "ok"
+    assert Handler.hits["/flaky"] == 2
+    assert retrying.waits == [4]   # backoff, longer than the Retry-After of 1 s
+
+
+def test_cloudflare_challenge_is_not_retried(server, retrying):
+    with pytest.raises(RuntimeError, match="HTTP 429 .*Just a moment"):
+        retrying.get_text(f"{server}/challenge")
+    assert Handler.hits["/challenge"] == 1 and retrying.waits == []
+
+
+def test_offers_http2():
+    # Cloudflare challenges clients that only speak HTTP/1.1 (Workday sites)
+    assert HttpClient().session._transport._pool._http2
