@@ -1,4 +1,5 @@
-"""Cornerstone OnDemand career sites, e.g. IATA's iata.csod.com.
+"""Cornerstone OnDemand career sites, e.g. IATA's iata.csod.com, Groupe Mutuel's
+groupemutuel.csod.com.
 
   GET  {base_url}/ux/ats/careersite/{site}/home?c={corp}
        -> HTML whose inline `csod.context = {...}` holds a guest token (JWT) and the
@@ -11,6 +12,8 @@
        (Bearer token) -> data[0]: the ad as HTML, primaryLocation, companyApplyUrl
 
 The search's own country filter is used; each job's countries are still checked.
+A career site that is the employer's own, for its Swiss jobs, may give no country
+at all, only city and canton (Groupe Mutuel): `country = ""` takes every job.
 The career site's robots.txt asks for a crawl delay (IATA: 10 s), kept between
 requests to `base_url`; the API host is a separate one.
 """
@@ -43,7 +46,8 @@ def page_context(page_html: str) -> dict:
 
 
 def place(loc: dict) -> str:
-    return ", ".join(p for p in (loc.get("city"), loc.get("country")) if p)
+    """"Genève, CH"; without a country, the canton: "Lausanne, VD"."""
+    return ", ".join(p for p in (loc.get("city"), loc.get("country") or loc.get("state")) if p)
 
 
 class CornerstoneSource:
@@ -84,7 +88,7 @@ class CornerstoneSource:
             data = self.client.post_json(f"{self._cloud.rstrip('/')}/rec-job-search/external/jobs", {
                 "careerSiteId": self.career_site, "careerSitePageId": self.career_site, "pageNumber": page,
                 "pageSize": PAGE_SIZE, "cultureId": self.culture_id, "searchText": "", "cultureName": "",
-                "states": [], "countryCodes": [self.country.lower()], "cities": [], "placeID": "",
+                "states": [], "countryCodes": [self.country.lower()] if self.country else [], "cities": [], "placeID": "",
                 "radius": None, "postingsWithinDays": None, "customFieldCheckboxKeys": [],
                 "customFieldDropdowns": [], "customFieldRadios": []}, headers=headers)["data"]
             reqs = data.get("requisitions") or []
@@ -92,7 +96,8 @@ class CornerstoneSource:
                 # Swiss first: the job's place is taken from the first location
                 locations = sorted(r.get("locations") or [],
                                    key=lambda loc: (loc.get("country") or "").upper() != self.country.upper())
-                if not locations or (locations[0].get("country") or "").upper() != self.country.upper():
+                if self.country and (not locations
+                                     or (locations[0].get("country") or "").upper() != self.country.upper()):
                     continue
                 job_id = str(r["requisitionId"])
                 yield JobRef(

@@ -23,8 +23,8 @@ name = "trading"
 label = "Trading houses"
 
 [[category]]
-name = "administration"
-label = "Administration"
+name = "public"
+label = "Public sector"
 
 [[category]]
 name = "tech"
@@ -118,7 +118,7 @@ title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista",
 [[company]]
 name = "etatdevaud"
 label = "État de Vaud"
-category = "administration"
+category = "public"
 default_place = "Lausanne"   # cantonal capital; only for jobs whose location can't be placed
 type = "oracle"                  # Swiss public employer: no country filter needed
 host = "https://fa-ewrg-saasfaeuraprod1.fa.ocs.oraclecloud.com"
@@ -305,7 +305,7 @@ title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista",
 [[company]]
 name = "lausanne"
 label = "Ville de Lausanne"
-category = "administration"
+category = "public"
 default_place = "Lausanne"   # the city itself; only for jobs whose location can't be placed
 type = "lausanne"                # the city (the canton is etatdevaud); lausanne.ch's own job search
 [company.filter]
@@ -541,3 +541,42 @@ base_url = "https://jobs.generali.ch"
 lang = "de"
 [company.filter]
 title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "chuv"
+label = "CHUV"
+category = "public"
+default_place = "Lausanne"   # main site; only for jobs whose location can't be placed
+type = "hireserve"               # recrutement.chuv.ch (Hireserve): JSON feed of all jobs + job pages
+base_url = "https://recrutement.chuv.ch"
+site_id = 5352                   # the feed's p_web_site_id, from the job list page
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "epfl"
+label = "EPFL"
+category = "public"
+default_place = "Lausanne"   # main campus (also Neuchâtel, Sion, Geneva, Fribourg); only for jobs whose location can't be placed
+type = "successfactors"          # careers.epfl.ch (SAP SuccessFactors, table layout like Nestlé)
+base_url = "https://careers.epfl.ch"
+search = ""                      # all jobs are Swiss
+location_class = "jobShifttype"  # the site shows the location in its "shift type" column
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "groupemutuel"
+label = "Groupe Mutuel"
+category = "insurer"
+default_place = "Martigny"   # head office; only for jobs whose location can't be placed
+type = "cornerstone"             # groupemutuel.csod.com (Cornerstone OnDemand), linked from job.groupemutuel.ch
+base_url = "https://groupemutuel.csod.com"
+corp = "groupemutuel"
+career_site = 4
+culture_id = 3                   # French
+country = ""                     # Swiss jobs only, located by city and canton without a country: take all
+crawl_delay = 10                 # groupemutuel.csod.com/robots.txt: Crawl-delay: 10
+[company.filter]
+# + the standing open application, which is not a job
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle", "candidature spontanée"]
