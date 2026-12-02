@@ -60,6 +60,20 @@ class SuccessFactorsTests(unittest.TestCase):
         self.assertEqual(refs[0].location, "Vevey, CH")
         self.assertEqual(refs[0].url, "https://jobs.example.com/job/Vevey-Data-Engineer/1111111/")
 
+    def test_location_in_another_column(self):
+        listing = """<span class="paginationLabel">Results <b>1 &ndash; 1</b> of <b>1</b></span>
+<tr class="data-row"><td class="colTitle"><a href="/job/Neuchatel-Postdoc/3333333/" class="jobTitle-link">Postdoc</a>
+  <div class="visible-phone"><span class="jobShifttype visible-phone">Neuchâtel</span></div></td>
+  <td class="colShifttype"><span class="jobShifttype">Neuchâtel</span></td>
+  <td class="colDepartment"><span class="jobDepartment">Recherche</span></td></tr>"""
+
+        class Client:
+            def get_text(self, url):
+                return listing
+
+        refs = list(SuccessFactorsSource(Client(), "https://jobs.example.com", location_class="jobShifttype").list_jobs())
+        self.assertEqual([(r.job_id, r.title, r.location) for r in refs], [("3333333", "Postdoc", "Neuchâtel")])
+
     def test_listing_with_tiles(self):
         class TileClient:
             def get_text(self, url):

@@ -4,6 +4,7 @@ from .bcge import BCGESource
 from .cornerstone import CornerstoneSource
 from .creditagricole import CreditAgricoleSource
 from .eightfold import EightfoldSource
+from .hireserve import HireserveSource
 from .jobcloud import JobCloudSource
 from .johdi import JohdiSource
 from .lausanne import LausanneSource
@@ -38,6 +39,7 @@ SOURCE_TYPES = {
     "eightfold": EightfoldSource,
     "cornerstone": CornerstoneSource,
     "prospective": ProspectiveSource,
+    "hireserve": HireserveSource,
 }
 
 

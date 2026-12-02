@@ -74,6 +74,15 @@ class CornerstoneTests(unittest.TestCase):
             ("27", "Expert fictif", "Genève, CH", "2026-09-03", BASE + "/ux/ats/careersite/1/home/requisition/27?c=acme"),
         ])
 
+    def test_without_a_country_every_job_is_kept_with_its_canton(self):
+        swiss_only = req(31, "Gestionnaire fictif", ("Lausanne", None), ("Martigny", None))
+        for loc, canton in zip(swiss_only["locations"], ("VD", "VS")):
+            loc["state"] = canton
+        client = FakeClient({HOME: PAGE}, [results([swiss_only], 1)])
+        refs = list(CornerstoneSource(client, base_url=BASE, corp="acme", country="", crawl_delay=0).list_jobs())
+        self.assertEqual(client.calls[1][4], [])   # no country sent to the search
+        self.assertEqual([(r.job_id, r.location) for r in refs], [("31", "Lausanne, VD / Martigny, VS")])
+
     def test_no_results(self):
         self.assertEqual(list(source(FakeClient({HOME: PAGE}, [results([], 0)])).list_jobs()), [])
 

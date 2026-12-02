@@ -32,6 +32,8 @@ ignore = [
 "Risch-Rotkreuz" = "Rotkreuz"      # Assura: municipality Risch, locality Rotkreuz
 "Bern-Bümpliz" = "Bern"            # Assura: Bümpliz is a district of Bern
 "Zürich Uraniastrasse 9" = "Zürich"
+"Prilly (site de Cery)" = "Prilly"   # CHUV: psychiatric hospital site at Cery
+"Prilly-Malley" = "Prilly"           # CHUV: its Malley site
 # A lone "Zurich", "Bern", "Luzern"... is read as the town. Strings listing
 # several canton names ("Berne, Argovie, Soleure") are read as those cantons.
 

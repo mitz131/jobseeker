@@ -1,9 +1,10 @@
-"""SAP SuccessFactors Career Site Builder sites (Nestle, BCV, JTI, HSBC, SICPA, IOC).
+"""SAP SuccessFactors Career Site Builder sites (Nestle, BCV, JTI, HSBC, SICPA, IOC, EPFL).
 
 Two generations of the search page exist, and a sitemap:
 
   listing = "html" (Nestle, JTI, HSBC): results are server-rendered, as table rows
-    or (HSBC) as tiles
+    or (HSBC) as tiles; the location is in span.jobLocation, or in the column named
+    by `location_class` (EPFL puts it in span.jobShifttype)
     GET  {base}/search/?q=...&optionsFacetsDD_country=CH&startrow=N  -> listing (HTML)
   listing = "api" (BCV): results come from the site's own JSON endpoint, which
     needs the session cookie and the CSRF token embedded in the search page
@@ -89,7 +90,7 @@ def page_locations(page_html: str) -> str:
 
 class SuccessFactorsSource:
     def __init__(self, client, base_url: str, search: str = "", facets: dict | None = None,
-                 listing: str = "html", locale: str = "en_US", **_):
+                 listing: str = "html", locale: str = "en_US", location_class: str = "jobLocation", **_):
         self.client = client
         self.base_url = base_url.rstrip("/")
         self.search = search
@@ -99,6 +100,7 @@ class SuccessFactorsSource:
             raise ValueError(f"listing must be 'html', 'api' or 'sitemap', not {listing!r}")
         self.listing = listing
         self.locale = locale
+        self.location_class = location_class   # html listing: span.<class> holds the location
         self._pages: dict[str, str] = {}   # sitemap listing: job page HTML by URL, reused by fetch_detail
 
     def _search_url(self, startrow: int) -> str:
@@ -184,7 +186,7 @@ class SuccessFactorsSource:
                 job_id = JOB_ID_RE.search(link["href"]).group(1)
                 seen.add(job_id)
                 found += 1
-                loc = row.select_one("span.jobLocation") or _tile_location(row)
+                loc = row.select_one(f"span.{self.location_class}") or _tile_location(row)
                 if loc:
                     for badge in loc.find_all("small"):  # "+2 more..." on multi-location jobs
                         badge.decompose()

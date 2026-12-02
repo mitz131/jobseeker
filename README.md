@@ -121,6 +121,9 @@ frontend/
 | IATA         | Cornerstone OnDemand (iata.csod.com), country filter | JSON API |
 | IOC          | SAP SuccessFactors (ioc.jobs.hr.cloud.sap), sitemap | XML sitemap + HTML |
 | Generali     | Prospective career centre (jobs.generali.ch) | HTML + JSON-LD |
+| CHUV         | Hireserve (recrutement.chuv.ch)   | JSON feed + HTML    |
+| EPFL         | SAP SuccessFactors Career Site (careers.epfl.ch) | HTML (no JSON API) |
+| Groupe Mutuel | Cornerstone OnDemand (groupemutuel.csod.com) | JSON API |
 
 Adding a company on a supported platform is just a config entry (with a
 `category`, so it shows in its group on the page). Other
