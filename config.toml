@@ -493,7 +493,7 @@ base_url = "https://jobs.sicpa.com"
 search = ""                      # no country facet: all jobs (~75) are listed, the Swiss ones kept below
 [company.filter]
 title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
-location_include = ["Switzerland"]   # also hires in Albania, Ecuador, Malaysia, Spain, India, ...
+location_include = ["Switzerland", "CH"]   # the site has written both "Prilly, Switzerland" and "Prilly, CH"; also hires in Albania, Ecuador, Malaysia, Spain, India, ...
 
 [[company]]
 name = "nexthink"
