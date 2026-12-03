@@ -31,6 +31,10 @@ name = "tech"
 label = "Tech & telecom"
 
 [[category]]
+name = "energy"
+label = "Energy"
+
+[[category]]
 name = "consumer"
 label = "Consumer goods"
 
@@ -580,3 +584,24 @@ crawl_delay = 10                 # groupemutuel.csod.com/robots.txt: Crawl-delay
 [company.filter]
 # + the standing open application, which is not a job
 title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle", "candidature spontanée"]
+
+[[company]]
+name = "alpiq"
+label = "Alpiq"
+category = "energy"
+default_place = "Lausanne"   # head office; only for jobs whose location can't be placed
+type = "alpiq"                   # www.alpiq.com: HTML list of all countries, the Swiss jobs kept
+base_url = "https://www.alpiq.com"
+country = "CH"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "bcvs"
+label = "BCVs"
+category = "bank"
+default_place = "Sion"   # head office; only for jobs whose location can't be placed
+type = "bcvs"                    # www.bcvs.ch: HTML list + job pages
+base_url = "https://www.bcvs.ch"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
