@@ -124,6 +124,8 @@ frontend/
 | CHUV         | Hireserve (recrutement.chuv.ch)   | JSON feed + HTML    |
 | EPFL         | SAP SuccessFactors Career Site (careers.epfl.ch) | HTML (no JSON API) |
 | Groupe Mutuel | Cornerstone OnDemand (groupemutuel.csod.com) | JSON API |
+| Alpiq        | alpiq.com (TYPO3)                 | HTML (no JSON API)  |
+| BCVs         | bcvs.ch (TYPO3)                   | HTML (no JSON API)  |
 
 Adding a company on a supported platform is just a config entry (with a
 `category`, so it shows in its group on the page). Other

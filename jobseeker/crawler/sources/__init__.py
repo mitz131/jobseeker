@@ -1,6 +1,8 @@
+from .alpiq import AlpiqSource
 from .assura import AssuraSource
 from .avature import AvatureSource
 from .bcge import BCGESource
+from .bcvs import BCVsSource
 from .cornerstone import CornerstoneSource
 from .creditagricole import CreditAgricoleSource
 from .eightfold import EightfoldSource
@@ -40,6 +42,8 @@ SOURCE_TYPES = {
     "cornerstone": CornerstoneSource,
     "prospective": ProspectiveSource,
     "hireserve": HireserveSource,
+    "alpiq": AlpiqSource,
+    "bcvs": BCVsSource,
 }
 
 
