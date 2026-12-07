@@ -66,7 +66,7 @@ class EtatGeneveSource:
     def fetch_detail(self, ref: JobRef) -> JobDetail:
         soup = BeautifulSoup(self.client.get_text(ref.url), "html.parser")
         script = soup.find("script", type="application/ld+json")
-        posting = json.loads(script.get_text()) if script else {}
+        posting = json.loads(script.get_text(), strict=False) if script else {}   # the site leaves raw newlines in strings
         if not isinstance(posting, dict) or posting.get("@type") != "JobPosting":
             raise RuntimeError(f"No JobPosting on {ref.url}; page layout may have changed")
         block = script.parent
