@@ -605,3 +605,34 @@ type = "bcvs"                    # www.bcvs.ch: HTML list + job pages
 base_url = "https://www.bcvs.ch"
 [company.filter]
 title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "cern"
+label = "CERN"
+category = "international"
+default_place = "Meyrin"   # main site; only for jobs whose location can't be placed
+type = "smartrecruiters"         # SmartRecruiters' public API; careers.cern links to careers.smartrecruiters.com/CERN
+company = "CERN"
+country = "ch"                   # the API's own country filter (ISO code); the jobs say "Geneva"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "etatgeneve"
+label = "État de Genève"
+category = "public"
+default_place = "Genève"   # only for jobs whose workplace can't be placed
+type = "etatgeneve"              # ge.ch: HTML list of all offers + job pages with JobPosting JSON-LD
+base_url = "https://www.ge.ch"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "villegeneve"
+label = "Ville de Genève"
+category = "public"
+default_place = "Genève"   # all posts are in the city; the offers give no place of their own
+type = "villegeneve"             # geneve.ch: HTML table of all offers + job pages
+base_url = "https://www.geneve.ch"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
