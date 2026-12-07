@@ -6,6 +6,7 @@ from .bcvs import BCVsSource
 from .cornerstone import CornerstoneSource
 from .creditagricole import CreditAgricoleSource
 from .eightfold import EightfoldSource
+from .etatgeneve import EtatGeneveSource
 from .hireserve import HireserveSource
 from .jobcloud import JobCloudSource
 from .johdi import JohdiSource
@@ -19,6 +20,7 @@ from .smartrecruiters import SmartRecruitersSource
 from .successfactors import SuccessFactorsSource
 from .umantis import UmantisSource
 from .vaudoise import VaudoiseSource
+from .villegeneve import VilleGeneveSource
 from .workday import WorkdaySource
 
 SOURCE_TYPES = {
@@ -44,6 +46,8 @@ SOURCE_TYPES = {
     "hireserve": HireserveSource,
     "alpiq": AlpiqSource,
     "bcvs": BCVsSource,
+    "etatgeneve": EtatGeneveSource,
+    "villegeneve": VilleGeneveSource,
 }
 
 

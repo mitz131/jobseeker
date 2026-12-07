@@ -126,6 +126,9 @@ frontend/
 | Groupe Mutuel | Cornerstone OnDemand (groupemutuel.csod.com) | JSON API |
 | Alpiq        | alpiq.com (TYPO3)                 | HTML (no JSON API)  |
 | BCVs         | bcvs.ch (TYPO3)                   | HTML (no JSON API)  |
+| CERN         | SmartRecruiters                   | JSON API            |
+| État de Genève | ge.ch job offers (Drupal)       | HTML + JSON-LD      |
+| Ville de Genève | geneve.ch job offers (Drupal)  | HTML (no JSON API)  |
 
 Adding a company on a supported platform is just a config entry (with a
 `category`, so it shows in its group on the page). Other
