@@ -61,6 +61,11 @@ class EtatGeneveTests(unittest.TestCase):
         self.assertEqual(d.raw["valid_through"], "2026-12-18")
         self.assertEqual(d.raw["salary_class"], "classe 14")
 
+    def test_raw_control_characters_in_the_json_ld(self):
+        page = PAGE.replace('texte sans listes', 'texte\nsur deux lignes')   # a raw newline inside a JSON string
+        src = EtatGeneveSource(FakeClient({BASE + LIST_PATH: LIST, BASE + JOB: page}), base_url=BASE)
+        self.assertEqual(src.fetch_detail(next(src.list_jobs())).posted_on, "2026-12-07")
+
     def test_changed_layouts_are_errors(self):
         with self.assertRaises(RuntimeError):
             list(EtatGeneveSource(FakeClient({BASE + LIST_PATH: "<html></html>"}), base_url=BASE).list_jobs())
