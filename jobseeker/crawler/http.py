@@ -9,7 +9,9 @@ Responses are read in pieces, up to a size and a time limit: a broken or hostile
 request instead of filling the memory or stalling the crawl.
 """
 
+import html
 import json
+import re
 import time
 
 import httpx2
@@ -26,6 +28,25 @@ MAX_SECONDS = 120              # per response, in total (`timeout` is per read: 
 def _is_challenge(resp: httpx2.Response) -> bool:
     """A Cloudflare bot challenge: asking again only adds blocked requests."""
     return resp.headers.get("Cf-Mitigated", "").lower() == "challenge"
+
+
+TITLE_RE = re.compile(rb"<title[^>]*>(.*?)</title>", re.I | re.S)
+
+
+def _parse_json(resp: httpx2.Response, body: bytes, url: str):
+    """The body as JSON; if it isn't, say what came instead (content type, redirect,
+    the page's own title or first characters): an outage page, a login form and a bot
+    challenge all look alike to the JSON parser."""
+    try:
+        return json.loads(body)
+    except ValueError as e:
+        got = resp.headers.get("Content-Type", "no content type").split(";")[0].strip()
+        where = f" after a redirect to {resp.url}" if str(resp.url) != url else ""
+        if m := TITLE_RE.search(body[:65536]):
+            what = f'page title: "{" ".join(html.unescape(m[1].decode("utf-8", "replace")).split())[:200]}"'
+        else:
+            what = f'body starts: {" ".join(body[:200].decode("utf-8", "replace").split())!r}'
+        raise RuntimeError(f"Expected JSON from {url}, got {got}{where}; {what} ({e})") from None
 
 
 def _retry_after(resp: httpx2.Response) -> float:
@@ -100,8 +121,10 @@ class HttpClient:
             return body.decode("utf-8", errors="replace")
 
     def get_json(self, url: str, headers: dict | None = None):
-        return json.loads(self._request("GET", url, headers={"Accept": "application/json", **(headers or {})})[1])
+        resp, body = self._request("GET", url, headers={"Accept": "application/json", **(headers or {})})
+        return _parse_json(resp, body, url)
 
     def post_json(self, url: str, payload: dict, headers: dict | None = None):
-        return json.loads(self._request("POST", url, json=payload,
-                                        headers={"Accept": "application/json", **(headers or {})})[1])
+        resp, body = self._request("POST", url, json=payload,
+                                   headers={"Accept": "application/json", **(headers or {})})
+        return _parse_json(resp, body, url)
