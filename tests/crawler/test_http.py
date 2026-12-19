@@ -29,6 +29,11 @@ class Handler(BaseHTTPRequestHandler):
             "/challenge": lambda: self.reply(b"<html>Just a moment</html>", "text/html", status=429,
                                              headers={"Cf-Mitigated": "challenge"}),
             "/flaky": self.flaky,
+            # what an API answered during a provider outage: a redirect to an HTML notice
+            "/api": lambda: self.reply(b"", "text/html", status=302, headers={"Location": "/outage"}),
+            "/outage": lambda: self.reply(b"<html><head><title>Unplanned\n Outage &amp; more</title></head></html>",
+                                          "text/html; charset=windows-1252"),
+            "/notjson": lambda: self.reply(b"Service unavailable", "text/plain"),
         }[self.path]
         Handler.hits[self.path] = Handler.hits.get(self.path, 0) + 1
         route()
@@ -145,3 +150,15 @@ def test_cloudflare_challenge_is_not_retried(server, retrying):
 def test_offers_http2():
     # Cloudflare challenges clients that only speak HTTP/1.1 (Workday sites)
     assert HttpClient().session._transport._pool._http2
+
+
+def test_html_instead_of_json_says_what_came(server):
+    with pytest.raises(RuntimeError) as e:
+        HttpClient(delay=0).get_json(f"{server}/api")
+    assert str(e.value).startswith(f'Expected JSON from {server}/api, got text/html after a redirect to '
+                                   f'{server}/outage; page title: "Unplanned Outage & more" (')
+
+
+def test_text_instead_of_json_quotes_the_start(server):
+    with pytest.raises(RuntimeError, match=r"got text/plain; body starts: 'Service unavailable'"):
+        HttpClient(delay=0).get_json(f"{server}/notjson")
