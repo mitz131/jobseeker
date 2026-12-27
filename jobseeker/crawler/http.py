@@ -33,6 +33,12 @@ def _is_challenge(resp: httpx2.Response) -> bool:
 TITLE_RE = re.compile(rb"<title[^>]*>(.*?)</title>", re.I | re.S)
 
 
+def page_title(body: bytes) -> str:
+    """The HTML page's <title>, whitespace collapsed; "" if there is none."""
+    m = TITLE_RE.search(body[:65536])
+    return " ".join(html.unescape(m[1].decode("utf-8", "replace")).split())[:200] if m else ""
+
+
 def _parse_json(resp: httpx2.Response, body: bytes, url: str):
     """The body as JSON; if it isn't, say what came instead (content type, redirect,
     the page's own title or first characters): an outage page, a login form and a bot
@@ -42,8 +48,8 @@ def _parse_json(resp: httpx2.Response, body: bytes, url: str):
     except ValueError as e:
         got = resp.headers.get("Content-Type", "no content type").split(";")[0].strip()
         where = f" after a redirect to {resp.url}" if str(resp.url) != url else ""
-        if m := TITLE_RE.search(body[:65536]):
-            what = f'page title: "{" ".join(html.unescape(m[1].decode("utf-8", "replace")).split())[:200]}"'
+        if title := page_title(body):
+            what = f'page title: "{title}"'
         else:
             what = f'body starts: {" ".join(body[:200].decode("utf-8", "replace").split())!r}'
         raise RuntimeError(f"Expected JSON from {url}, got {got}{where}; {what} ({e})") from None
@@ -62,6 +68,9 @@ class HttpClient:
         self.max_bytes = max_bytes
         self.max_seconds = max_seconds
         self._last_request = 0.0
+        # Set when the latest request ended somewhere else than asked (a maintenance or
+        # outage page, a login...): the run's error message quotes it
+        self.last_redirect: str | None = None
         # The client keeps cookies across requests: some sites tie their API to a session.
         # The proxy comes from HTTP(S)_PROXY, as before.
         self.session = httpx2.Client(
@@ -72,6 +81,7 @@ class HttpClient:
         """The response (status, headers) and its body, decompressed. Connection errors
         and transient statuses are retried with backoff, POST included: the search
         endpoints we post to don't change anything."""
+        self.last_redirect = None
         for attempt in range(self.retries + 1):
             last = attempt == self.retries
             try:
@@ -88,6 +98,9 @@ class HttpClient:
                 continue
             if resp.status_code >= 400:
                 raise RuntimeError(f"HTTP {resp.status_code} for {url}: {body[:300].decode('utf-8', 'replace')}")
+            if str(resp.url) != url:
+                title = page_title(body)
+                self.last_redirect = f"{url} was redirected to {resp.url}" + (f'; page title: "{title}"' if title else "")
             return resp, body
         raise AssertionError("unreachable")
 

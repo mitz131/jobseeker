@@ -53,6 +53,19 @@ class RunnerTests(unittest.TestCase):
         r = run_company(self.store, Broken(), WORKDAY, max_new=10)
         self.assertIn("503", r.error)
 
+    def test_failure_after_a_redirect_says_where_the_request_ended(self):
+        class Maintenance:   # what a site closed for maintenance answers
+            last_redirect = None
+
+            def get_text(self, url):
+                self.last_redirect = f'{url} was redirected to https://bank.example.test/maintenance/; page title: "Maintenance"'
+                return "<html><title>Maintenance</title><p>Site fermé</p></html>"
+        r = run_company(self.store, Maintenance(), {"name": "bank", "type": "bcvs", "base_url": "https://bank.example.test"},
+                        max_new=10)
+        self.assertRegex(r.error, r'^No jobs on https://bank\.example\.test/\S+; page layout may have changed '
+                                  r'\(last request: \S+ was redirected to https://bank\.example\.test/maintenance/; '
+                                  r'page title: "Maintenance"\)$')
+
 
 class InterleaveTests(unittest.TestCase):
     def test_same_platform_is_spread_out(self):
