@@ -42,6 +42,7 @@ def run_company(store: JobStore, client, company: dict, max_new: int) -> Company
     name = company["name"]
     result = CompanyResult(name)
     run_id = store.start_run(name)
+    client.last_redirect = None
     try:
         source = build_source(client, company)
         refs = [r for r in source.list_jobs() if passes_filter(r, company.get("filter", {}))]
@@ -68,6 +69,10 @@ def run_company(store: JobStore, client, company: dict, max_new: int) -> Company
     except Exception as e:
         log.exception("%s: run failed", name)
         result.error = str(e)
+        # A site that sends us elsewhere (maintenance, outage, login) makes the source
+        # report a missing list or block: say where the last request actually ended
+        if client.last_redirect and "redirect" not in result.error:
+            result.error += f" (last request: {client.last_redirect})"
     store.finish_run(run_id, result.listed, result.new, result.error)
     return result
 

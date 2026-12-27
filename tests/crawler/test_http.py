@@ -162,3 +162,11 @@ def test_html_instead_of_json_says_what_came(server):
 def test_text_instead_of_json_quotes_the_start(server):
     with pytest.raises(RuntimeError, match=r"got text/plain; body starts: 'Service unavailable'"):
         HttpClient(delay=0).get_json(f"{server}/notjson")
+
+
+def test_a_redirect_is_remembered_until_the_next_request(server):
+    client = HttpClient(delay=0)
+    client.get_text(f"{server}/api")
+    assert client.last_redirect == f'{server}/api was redirected to {server}/outage; page title: "Unplanned Outage & more"'
+    client.get_text(f"{server}/text")
+    assert client.last_redirect is None
