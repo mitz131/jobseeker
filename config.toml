@@ -707,3 +707,13 @@ base_url = "https://ecomtradinggroup.teamtailor.com"
 [company.filter]
 title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
 location_include = ["Switzerland"]   # the feed has no country filter of its own
+
+[[company]]
+name = "qoqa"
+label = "QoQa"
+category = "consumer"
+default_place = "Bussigny"   # head office; only for jobs without a location
+type = "teamtailor"              # Teamtailor career site careers.qoqa.jobs
+base_url = "https://careers.qoqa.jobs"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]

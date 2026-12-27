@@ -135,6 +135,7 @@ frontend/
 | Bunge        | SAP SuccessFactors Career Site    | HTML (no JSON API)  |
 | ADM          | IBM Kenexa BrassRing              | JSON API            |
 | ECOM         | Teamtailor                        | RSS feed            |
+| QoQa         | Teamtailor                        | RSS feed            |
 
 Adding a company on a supported platform is just a config entry (with a
 `category`, so it shows in its group on the page). Other
