@@ -46,6 +46,13 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(passes_filter(JobRef("3", "Apprenti-e Technologue"), flt))
         self.assertTrue(passes_filter(JobRef("4", "Apprentissage manager"), flt))
 
+    def test_internal_medicine_is_not_an_internship(self):
+        flt = {"title_exclude": ["intern", "stagiaire"]}
+        self.assertTrue(passes_filter(JobRef("1", "Médecin assistant·e - Policlinique de Médecine interne générale"), flt))
+        self.assertTrue(passes_filter(JobRef("2", "Chef de clinique en MEDECINE INTERNE"), flt))
+        self.assertFalse(passes_filter(JobRef("3", "Médecins internes en psychiatrie"), flt))
+        self.assertFalse(passes_filter(JobRef("4", "Stagiaire en médecine interne"), flt))   # still excluded by its other word
+
     def test_listing_failure_is_recorded(self):
         class Broken:
             def post_json(self, *a):

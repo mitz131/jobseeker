@@ -19,11 +19,16 @@ def _matches_any(text: str, words: list[str]) -> bool:
     return any(re.search(rf"\b{re.escape(w)}(?:e|s|es)?\b", text, re.I) for w in words)
 
 
+# Phrases that only look like an excluded word: "médecine interne" (internal medicine, a
+# specialty) is not an internship. They are ignored when checking title_exclude.
+NOT_EXCLUDED_RE = re.compile(r"\bm[ée]decine\s+interne\b", re.I)
+
+
 def passes_filter(ref: JobRef, flt: dict) -> bool:
     """Client-side filter applied on top of the site's own search."""
     if flt.get("title_include") and not _matches_any(ref.title, flt["title_include"]):
         return False
-    if flt.get("title_exclude") and _matches_any(ref.title, flt["title_exclude"]):
+    if flt.get("title_exclude") and _matches_any(NOT_EXCLUDED_RE.sub(" ", ref.title), flt["title_exclude"]):
         return False
     if flt.get("location_include") and not _matches_any(ref.location, flt["location_include"]):
         return False
