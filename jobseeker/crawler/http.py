@@ -133,6 +133,10 @@ class HttpClient:
         except LookupError:   # a charset Python doesn't know
             return body.decode("utf-8", errors="replace")
 
+    def get_bytes(self, url: str) -> bytes:
+        """The body as is (a PDF ad, say)."""
+        return self._request("GET", url)[1]
+
     def get_json(self, url: str, headers: dict | None = None):
         resp, body = self._request("GET", url, headers={"Accept": "application/json", **(headers or {})})
         return _parse_json(resp, body, url)

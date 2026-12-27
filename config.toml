@@ -638,3 +638,33 @@ type = "villegeneve"             # geneve.ch: HTML table of all offers + job pag
 base_url = "https://www.geneve.ch"
 [company.filter]
 title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "evam"
+label = "EVAM"
+category = "public"
+default_place = "Lausanne"   # head office; only for jobs without a location
+type = "teamtailor"              # Teamtailor career site: one RSS feed with every job and its whole ad
+base_url = "https://emploi.evam.ch"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "unisante"
+label = "Unisanté"
+category = "public"
+default_place = "Lausanne"   # only for jobs whose workplace can't be placed
+type = "unisante"                # emploi.unisante.ch: HTML list of all offers + job pages with JobPosting JSON-LD
+base_url = "https://emploi.unisante.ch"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "ccvd"
+label = "Caisse AVS Vaud (CCVD)"
+category = "public"
+default_place = "Vevey"      # all posts are at the head office; the ads give no place of their own
+type = "ccvd"                    # caisseavsvaud.ch: HTML list of PDF ads, read with pypdf
+base_url = "https://www.caisseavsvaud.ch"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
