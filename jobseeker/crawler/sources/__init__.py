@@ -3,6 +3,7 @@ from .assura import AssuraSource
 from .avature import AvatureSource
 from .bcge import BCGESource
 from .bcvs import BCVsSource
+from .brassring import BrassRingSource
 from .ccvd import CCVDSource
 from .cornerstone import CornerstoneSource
 from .creditagricole import CreditAgricoleSource
@@ -54,6 +55,7 @@ SOURCE_TYPES = {
     "teamtailor": TeamtailorSource,
     "unisante": UnisanteSource,
     "ccvd": CCVDSource,
+    "brassring": BrassRingSource,
 }
 
 

@@ -668,3 +668,42 @@ type = "ccvd"                    # caisseavsvaud.ch: HTML list of PDF ads, read 
 base_url = "https://www.caisseavsvaud.ch"
 [company.filter]
 title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "bunge"
+label = "Bunge"
+category = "trading"
+default_place = "Genève"   # registered office; only for jobs whose location can't be placed
+type = "successfactors"
+base_url = "https://jobs.bunge.com"
+search = ""
+facets = { country = "CH" }      # server-side country filter (ISO code)
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "adm"
+label = "ADM"
+category = "trading"
+default_place = "Rolle"      # ADM's Swiss office; only for jobs whose location can't be placed
+type = "brassring"               # IBM Kenexa BrassRing, ADM's international site (5998 is the US one)
+partner_id = "25416"
+site_id = "5429"
+facet = "formtext10"             # the site's country field; Switzerland is "SW" there
+facet_value = "SW"
+city_field = "formtext8"
+country_field = "formtext10"
+description_field = "formtext3"  # the whole ad, already in the search answer
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+
+[[company]]
+name = "ecom"
+label = "ECOM"
+category = "trading"
+default_place = "Pully"      # group head office; only for jobs whose location can't be placed
+type = "teamtailor"              # Teamtailor career site (careers.ecomgroup.com); the feed lists every country
+base_url = "https://ecomtradinggroup.teamtailor.com"
+[company.filter]
+title_exclude = ["intern", "internship", "stagiaire", "apprenti", "apprentissage", "apprendista", "apprendisti", "apprendiste", "apprendistato", "praktikant", "praktikum", "lernende", "lehrstelle"]
+location_include = ["Switzerland"]   # the feed has no country filter of its own

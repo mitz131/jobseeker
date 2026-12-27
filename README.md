@@ -132,6 +132,9 @@ frontend/
 | EVAM         | Teamtailor                        | RSS feed            |
 | Unisanté     | emploi.unisante.ch                | HTML + JSON-LD      |
 | CCVD (Caisse AVS Vaud) | caisseavsvaud.ch        | HTML list + PDF ads (pypdf) |
+| Bunge        | SAP SuccessFactors Career Site    | HTML (no JSON API)  |
+| ADM          | IBM Kenexa BrassRing              | JSON API            |
+| ECOM         | Teamtailor                        | RSS feed            |
 
 Adding a company on a supported platform is just a config entry (with a
 `category`, so it shows in its group on the page). Other
