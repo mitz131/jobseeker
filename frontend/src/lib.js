@@ -327,3 +327,10 @@ export function crawlingText(s, now = new Date()) {
 export function runtimeText(where) {
   return { kubernetes: "on Kubernetes", container: "in a container", local: "running locally" }[where] ?? where;
 }
+
+/** The whole ad as plain text, for the copy button: title, employer and place, link,
+ *  then the ad text as shown. */
+export function adText(job, description) {
+  const head = [job.title, [job.company_label, job.location].filter(Boolean).join(" · "), webLink(job.url)];
+  return [...head.filter(Boolean), "", (description || "").trim()].join("\n");
+}
