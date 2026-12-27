@@ -129,6 +129,9 @@ frontend/
 | CERN         | SmartRecruiters                   | JSON API            |
 | État de Genève | ge.ch job offers (Drupal)       | HTML + JSON-LD      |
 | Ville de Genève | geneve.ch job offers (Drupal)  | HTML (no JSON API)  |
+| EVAM         | Teamtailor                        | RSS feed            |
+| Unisanté     | emploi.unisante.ch                | HTML + JSON-LD      |
+| CCVD (Caisse AVS Vaud) | caisseavsvaud.ch        | HTML list + PDF ads (pypdf) |
 
 Adding a company on a supported platform is just a config entry (with a
 `category`, so it shows in its group on the page). Other
