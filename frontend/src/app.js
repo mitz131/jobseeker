@@ -2,7 +2,7 @@
 // is always inserted with textContent, never as HTML.
 
 import {
-  availableQuickFilters, crawlingText, debounce, employerGroups, employersSummary, filtersSummary, formatAge, formatDate, formatKm, groupState,
+  adText, availableQuickFilters, crawlingText, debounce, employerGroups, employersSummary, filtersSummary, formatAge, formatDate, formatKm, groupState,
   jobPath, jobsQuery, labelTags, optionName, questionName, quickFilterActive, runtimeText, shortLocation,
   stateFromSearch, stateToSearch, toggleCompany, toggleGroup, toggleLabel, toggleQuickFilter, webLink,
 } from "./lib.js";
@@ -315,13 +315,68 @@ async function toggleDescription(row, job) {
     return;
   }
   const text = el("div", { className: "description", textContent: "Loading…" });
-  row.after(el("tr", { className: "detail" }, el("td", { colSpan: 5 }, text)));
+  const copy = el("button", { type: "button", className: "copy", title: "Copy the whole ad", disabled: true });
+  copy.setAttribute("aria-label", "Copy the whole ad");
+  copy.append(icon(COPY_ICON));
+  row.after(el("tr", { className: "detail" }, el("td", { colSpan: 5 }, el("div", { className: "ad" }, copy, text))));
   try {
     const full = await api(jobPath(job.company, job.job_id));
     text.textContent = full.description || "(no description stored)";
+    copy.disabled = false;
+    copy.addEventListener("click", () => copyAd(copy, adText(job, full.description)));
   } catch (e) {
     text.textContent = `Could not load the description: ${e.message}`;
   }
+}
+
+// --- copy button ---------------------------------------------------------------------
+
+// Two cards, the back one shifted up and left; a tick after a successful copy
+const COPY_ICON = '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>';
+const DONE_ICON = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+
+function icon(paths) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "18", height: "18", fill: "none",
+    stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" })) {
+    svg.setAttribute(k, v);
+  }
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = paths; // our own constant markup, never job data
+  return svg;
+}
+
+async function copyAd(button, text) {
+  try {
+    await writeClipboard(text);
+    button.replaceChildren(icon(DONE_ICON));
+    button.classList.add("done");
+    button.title = "Copied";
+  } catch (e) {
+    button.title = `Could not copy: ${e.message}`;
+    button.classList.add("failed");
+  }
+  setTimeout(() => {
+    button.replaceChildren(icon(COPY_ICON));
+    button.classList.remove("done", "failed");
+    button.title = "Copy the whole ad";
+  }, 1500);
+}
+
+async function writeClipboard(text) {
+  // The Clipboard API needs a secure context (https or localhost); over plain http on
+  // another address, fall back to a hidden textarea and the older copy command.
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const area = el("textarea", { value: text, readOnly: true });
+  area.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.append(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  if (!ok) throw new Error("the browser refused to copy");
 }
 
 // --- status and background refresh -----------------------------------------------

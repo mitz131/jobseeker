@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  DEFAULT_STATE, QUICK_FILTERS, availableQuickFilters, crawlingText, employerGroups, employersSummary, filtersSummary, formatAge, formatDate,
+  DEFAULT_STATE, QUICK_FILTERS, adText, availableQuickFilters, crawlingText, employerGroups, employersSummary, filtersSummary, formatAge, formatDate,
   formatKm, groupState, jobPath, jobsQuery, labelTags, quickFilterActive, runtimeText, shortLocation, sortEmployers,
   stateFromSearch, stateToSearch, toggleCompany, toggleGroup, toggleLabel, toggleQuickFilter, webLink,
 } from "../src/lib.js";
@@ -229,4 +229,12 @@ test("the crawling banner names the employer and its position in the run", () =>
   // before the batch has reported its first employer
   assert.match(crawlingText({ ...started, refresh_current: null, refresh_done: null, refresh_total: null }, now),
     /^Fetching new jobs from all employers, started 5 min ago\./);
+});
+
+test("the copied ad has the job's heading, then the whole text", () => {
+  const job = { title: "Software Engineer", company_label: "Fictive SA", location: "Lausanne, VD", url: "https://jobs.example.test/1" };
+  assert.equal(adText(job, "  Mission\n- Build things\n"),
+    "Software Engineer\nFictive SA · Lausanne, VD\nhttps://jobs.example.test/1\n\nMission\n- Build things");
+  assert.equal(adText({ title: "Analyst", company_label: "Fictive SA", url: "javascript:alert(1)" }, ""),
+    "Analyst\nFictive SA\n\n");
 });
