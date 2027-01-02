@@ -54,6 +54,11 @@ seed() {
 seed
 kubectl -n "$ns" rollout restart deployment/jobseeker   # pick up the image just loaded
 kubectl -n "$ns" rollout status deployment/jobseeker --timeout=180s
+# Each deploy leaves the previous image behind, untagged; remove images no container uses
+# (in the node and in Docker) so they don't fill the disk. An image still held by a pod
+# that is shutting down goes at the next deploy.
+minikube ssh -- sudo crictl rmi --prune >/dev/null || echo "Could not prune the node's unused images"
+docker image prune -f >/dev/null
 echo
 echo "Reachable on sandbox port 8090 once deploy/minikube-network.sh has run;"
 echo "on the host:  sbx ports $(hostname) --publish 8090:8090   ->  http://localhost:8090"
